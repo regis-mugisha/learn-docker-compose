@@ -1,0 +1,163 @@
+<html lang="en">
+  <head>
+    <title>User Profile</title>
+    <style>
+      /* Your existing styles remain the same */
+      body {
+        font-family: sans-serif;
+      }
+      .container {
+        margin: 40px auto;
+        width: 80%;
+        max-width: 500px;
+      }
+      .button {
+        width: 160px;
+        height: 45px;
+        border-radius: 6px;
+        font-size: 15px;
+        margin-top: 20px;
+        border: 1px solid #ccc;
+        background-color: #f0f0f0;
+        cursor: pointer;
+      }
+      .button:hover {
+        background-color: #e0e0e0;
+      }
+      img {
+        width: 328px;
+        height: 287px;
+        display: block;
+        margin-bottom: 20px;
+      }
+      hr {
+        width: 400px;
+        margin-left: 0;
+        border: 0;
+        border-top: 1px solid #eee;
+      }
+      h3 {
+        display: inline-block;
+        font-weight: normal;
+      }
+      span {
+        font-weight: bold;
+      }
+      #container-edit {
+        display: none;
+      }
+      #container-edit input {
+        height: 32px;
+        width: 250px;
+        font-size: 15px;
+        margin-left: 10px;
+      }
+      #container-edit hr {
+        margin: 25px 0;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- This container displays the user's profile information -->
+    <div class="container" id="container">
+      <h1>User profile</h1>
+      <img src="/profile-picture" alt="user-profile" />
+      <span>Name: </span>
+      <h3 id="name"></h3>
+      <hr />
+      <span>Email: </span>
+      <h3 id="email"></h3>
+      <hr />
+      <span>Interests: </span>
+      <h3 id="interests"></h3>
+      <hr />
+      <button class="button" onclick="showEditView()">Edit Profile</button>
+    </div>
+
+    <!-- This container is hidden by default and appears when 'Edit Profile' is clicked -->
+    <div class="container" id="container-edit">
+      <h1>User profile</h1>
+      <img src="/profile-picture" alt="user-profile" />
+      <span>Name: </span><label for="input-name"></label
+      ><input type="text" id="input-name" />
+      <hr />
+      <span>Email: </span><label for="input-email"></label
+      ><input type="email" id="input-email" disabled />
+      <hr />
+      <span>Interests: </span><label for="input-interests"></label
+      ><input type="text" id="input-interests" />
+      <hr />
+      <button class="button" onclick="updateProfile()">Update Profile</button>
+    </div>
+
+    <script>
+      const displayContainer = document.getElementById("container");
+      const editContainer = document.getElementById("container-edit");
+
+      // Function to fetch and display the user profile
+      async function fetchProfile() {
+        try {
+          const response = await fetch("/get-profile");
+          const user = await response.json();
+
+          document.getElementById("name").textContent = user.name;
+          document.getElementById("email").textContent = user.email;
+          document.getElementById("interests").textContent = user.interests;
+        } catch (error) {
+          console.error("Error fetching profile:", error);
+        }
+      }
+
+      // Fetch the profile when the page loads
+      window.onload = fetchProfile;
+
+      function showEditView() {
+        const currentName = document.getElementById("name").textContent;
+        const currentEmail = document.getElementById("email").textContent;
+        const currentInterests =
+          document.getElementById("interests").textContent;
+
+        document.getElementById("input-name").value = currentName;
+        document.getElementById("input-email").value = currentEmail;
+        document.getElementById("input-interests").value = currentInterests;
+
+        displayContainer.style.display = "none";
+        editContainer.style.display = "block";
+      }
+
+      async function updateProfile() {
+        const newName = document.getElementById("input-name").value;
+        const newEmail = document.getElementById("input-email").value;
+        const newInterests = document.getElementById("input-interests").value;
+
+        try {
+          const response = await fetch("/update-profile", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              name: newName,
+              email: newEmail,
+              interests: newInterests,
+            }),
+          });
+
+          if (response.ok) {
+            // Update the display view with the new data
+            document.getElementById("name").textContent = newName;
+            document.getElementById("email").textContent = newEmail;
+            document.getElementById("interests").textContent = newInterests;
+
+            editContainer.style.display = "none";
+            displayContainer.style.display = "block";
+          } else {
+            alert("Failed to update profile.");
+          }
+        } catch (error) {
+          console.error("Error updating profile:", error);
+        }
+      }
+    </script>
+  </body>
+</html>
